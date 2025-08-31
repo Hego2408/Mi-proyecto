@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Carta para Gerita</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: rgb(194, 197, 197); 
+      overflow-x: hidden;
+    }
+    .hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .heart {
+      position: absolute;
+      animation: fall linear forwards;
+      color: rgba(255,0,0,0.6);
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(100vh);
+        opacity: 0;
+      }
+    }
+    .screen {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+    }
+    .active {
+      display: flex;
+    }
+    .password-screen {
+      flex-direction: column;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    .key {
+      background-color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 20px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 4px 4px 8px rgba(0,0,0,0.15);
+    }
+    .key:hover {
+      background-color: #e6f0f5;
+      transform: translateY(-3px);
+    }
+    .input-display {
+      font-size: 24px;
+      margin-top: 20px;
+      letter-spacing: 8px;
+    }
+    .notepad {
+      background-color: #f9f9f9;
+      border: 3px solid #000000;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      text-align: left;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      line-height: 1.6;
+      box-shadow: 8px 8px 15px rgba(0,0,0,0.2);
+    }
+    .notepad h3 {
+      margin-top: 0;
+    }
+    .password-img {
+      width: 260px; 
+      height: 150px;
+      object-fit: cover;
+      border-radius: 15px;
+      box-shadow: 6px 6px 15px rgba(0,0,0,0.3);
+      margin-bottom: 20px;
+    }
+    .note-img {
+      width: 100%;
+      max-width: 450px;
+      height: auto;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      box-shadow: 4px 4px 12px rgba(0,0,0,0.2);
+    }
+    .back-btn {
+      display: inline-block;
+      margin-top: 15px;
+      background-color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 4px 4px 8px rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+    }
+    .back-btn:hover {
+      background-color: #ded8d8;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+<div class="hearts"></div>
+<div id="passwordScreen" class="screen password-screen active">
+<img src="data:image/jpeg;base64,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" 
+     alt="Imagen decorativa" 
+     class="password-img" 
+     style="width: 300px; height: auto;">
+  <h2>🔒 Ingresa la contraseña</h2>
+  <div class="input-display" id="inputDisplay">••••</div>
+
+  
+  <div class="keypad">
+    <button class="key" onclick="enterDigit('1')">1</button>
+    <button class="key" onclick="enterDigit('2')">2</button>
+    <button class="key" onclick="enterDigit('3')">3</button>
+    <button class="key" onclick="enterDigit('4')">4</button>
+    <button class="key" onclick="enterDigit('5')">5</button>
+    <button class="key" onclick="enterDigit('6')">6</button>
+    <button class="key" onclick="enterDigit('7')">7</button>
+    <button class="key" onclick="enterDigit('8')">8</button>
+    <button class="key" onclick="enterDigit('9')">9</button>
+    <button class="key" onclick="checkPassword()">✔</button>
+    <button class="key" onclick="enterDigit('0')">0</button>
+    <button class="key" onclick="deleteLast()">⌫</button>
+  </div>
+</div>
+<div id="notepadScreen" class="screen">
+  <div class="notepad" style="text-align: center;">
+    <img src="https://acortar.link/HZbeah" 
+         alt="Imagen decorativa" 
+         class="password-img"
+         style="max-width: 100%; height: auto;">
+<h3 style="text-align: left; margin-bottom: 0;">📅 24 Agosto 2025</h3>
+<h4 style="text-align: left; margin-top: 0;">💌 Para Mi Princesa Gerita</h4>
+<p style="text-align: justify;">
+  Quiero que sepas lo feliz que soy por tenerte en mi vida. Desde que llegaste, todo cambió para mejor.
+  Me haces sentir amado, inspirado y acompañado de una forma que nunca antes había sentido.
+</p>
+<p style="text-align: justify;">
+  A tu lado aprendí lo que es el amor verdadero, ese que se demuestra con acciones, con palabras sinceras
+  y con esos pequeños detalles que hacen la diferencia. Gracias por estar siempre conmigo, por darme tu
+  tiempo, tu cariño y tu comprensión.
+</p>
+<p style="text-align: justify;">
+  No sé cómo explicarlo, pero contigo mi corazón está en paz. Eres mi alegría diaria
+  y la razón de tantas sonrisas.
+</p>
+<p style="text-align: justify;">
+  Te amo profundamente Mi Gerita. ♡
+</p>
+    <button class="back-btn" onclick="goBack()">🔙 Inicio</button>
+  </div>
+</div>
+<script>
+  function crearCorazones() {
+    const heartsContainer = document.querySelector('.hearts');
+    setInterval(() => {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = '❤';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+      heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+      heartsContainer.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 8000);
+    }, 500);
+  }
+  crearCorazones();
+  const correctPassword = '2408';
+  let input = '';
+  function enterDigit(digit) {
+    if (input.length < 4) {
+      input += digit;
+      updateDisplay();
+    }
+  }
+  function deleteLast() {
+    input = input.slice(0, -1);
+    updateDisplay();
+  }
+  function updateDisplay() {
+    document.getElementById('inputDisplay').textContent = input.padEnd(4, '•');
+  }
+  function checkPassword() {
+    if (input.length === 4) {
+      if (input === correctPassword) {
+        document.getElementById('passwordScreen').classList.remove('active');
+        document.getElementById('notepadScreen').classList.add('active');
+      } else {
+        alert('Contraseña incorrecta, intenta de nuevo');
+        input = '';
+        updateDisplay();
+      }
+    } else {
+      alert('Debes ingresar los 4 dígitos.');
+    }
+  }
+  function goBack() {
+    document.getElementById('notepadScreen').classList.remove('active');
+    document.getElementById('passwordScreen').classList.add('active');
+    input = '';
+    updateDisplay();
+  }
+</script>
+</body>
+</html>
